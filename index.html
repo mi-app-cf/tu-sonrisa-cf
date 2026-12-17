@@ -35,6 +35,37 @@
       overflow-x: hidden;
     }
 
+    /* EFECTO UNIVERSAL DE BOTÓN QUE SE HUNDE Y LUEGO SE DESPLIEGA EN SELECCIONES */
+    .selectable-press {
+      transform-origin: center center;
+      transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1),
+                  box-shadow 0.28s ease,
+                  border-color 0.25s ease,
+                  background 0.25s ease;
+    }
+
+    .selectable-press.sinking {
+      transform: scale(0.93) translateY(3px) !important;
+      transition: transform 0.11s cubic-bezier(0.4, 0, 1, 1) !important;
+      box-shadow: inset 0 4px 12px rgba(0, 5, 40, 0.65), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .selectable-press.deploying {
+      animation: deployPop 0.38s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes deployPop {
+      0% {
+        transform: scale(0.94) translateY(2px);
+      }
+      60% {
+        transform: scale(1.025) translateY(-2px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
     /* CORTINA DE TRANSICIÓN ENTRE PASOS (1.5s) */
     .sweep-overlay {
       position: fixed;
@@ -548,7 +579,7 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      transition: border-color 0.25s, background 0.25s;
+      transition: border-color 0.25s, background 0.25s, transform 0.26s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.25s ease;
     }
 
     .srv-card.selected {
@@ -564,6 +595,11 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .srv-head:active {
+      transform: scale(0.97);
     }
 
     .srv-title {
@@ -601,7 +637,7 @@
       max-height: 0;
       opacity: 0;
       overflow: hidden;
-      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transition: max-height 0.48s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.32s ease;
       background: rgba(0, 10, 91, 0.55);
     }
 
@@ -616,6 +652,12 @@
       grid-template-columns: 140px 1fr;
       gap: 14px;
       align-items: center;
+      transform: translateY(-6px);
+      transition: transform 0.35s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+
+    .srv-card.open .srv-expand-inner {
+      transform: translateY(0);
     }
 
     .srv-expand-inner img {
@@ -649,7 +691,7 @@
       background: rgba(74, 124, 210, 0.25);
       color: var(--white);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
 
     .srv-toggle-btn.added {
@@ -724,7 +766,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
 
     .cal-cell.empty {
@@ -810,7 +852,7 @@
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s;
+      transition: all 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
       text-align: center;
     }
 
@@ -999,6 +1041,7 @@
       font-weight: 800;
       font-size: 0.78rem;
       cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
 
     .tab-btn.active {
@@ -1068,6 +1111,7 @@
       font-weight: 800;
       text-align: center;
       cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
 
     .h-toggle.on {
@@ -1380,16 +1424,16 @@
 
       <div class="admin-body">
         <div class="tabs-bar">
-          <button type="button" class="tab-btn active" onclick="switchAdminTab('tabAppts', this)">📋 Citas</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('tabHours', this)">⏰ Horarios y Bloqueos</button>
+          <button type="button" class="tab-btn selectable-press active" onclick="pressAndDeploy(this, () => switchAdminTab('tabAppts', this))">📋 Citas</button>
+          <button type="button" class="tab-btn selectable-press" onclick="pressAndDeploy(this, () => switchAdminTab('tabHours', this))">⏰ Horarios y Bloqueos</button>
         </div>
 
         <div id="tabAppts">
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="tab-btn active" onclick="setApptRange('all', this)">Todas</button>
-              <button type="button" class="tab-btn" onclick="setApptRange('today', this)">Hoy</button>
-              <button type="button" class="tab-btn" onclick="setApptRange('week', this)">Semana</button>
+              <button type="button" class="tab-btn selectable-press active" onclick="pressAndDeploy(this, () => setApptRange('all', this))">Todas</button>
+              <button type="button" class="tab-btn selectable-press" onclick="pressAndDeploy(this, () => setApptRange('today', this))">Hoy</button>
+              <button type="button" class="tab-btn selectable-press" onclick="pressAndDeploy(this, () => setApptRange('week', this))">Semana</button>
             </div>
             <select id="adminStatusFilter" onchange="renderAdminAppts()"
               style="padding:8px 10px; border-radius:10px; background:var(--navy-surface); color:#fff; border:1px solid var(--border); font-weight:700; font-size:0.8rem;">
@@ -1515,6 +1559,26 @@
 
     let secretTapCount = 0;
     let secretTapTimer = null;
+
+    // ANIMACIÓN DE HUNDIRSE AL PRESIONAR Y DESPLEGARSE AL SOLTAR/ACTIVAR
+    function pressAndDeploy(el, actionFn, delayMs = 125) {
+      if (!el) {
+        if (actionFn) actionFn();
+        return;
+      }
+      el.classList.add("selectable-press");
+      el.classList.remove("deploying");
+      el.classList.add("sinking");
+
+      setTimeout(() => {
+        el.classList.remove("sinking");
+        el.classList.add("deploying");
+        if (actionFn) actionFn();
+        setTimeout(() => {
+          el.classList.remove("deploying");
+        }, 400);
+      }, delayMs);
+    }
 
     function normalizeDateISO(raw) {
       if (!raw) return "";
@@ -1744,15 +1808,15 @@
       if (stepNum === 4) renderTicketSummary();
     }
 
-    // PASO 2: ACORDEÓN DE SERVICIOS
+    // PASO 2: ACORDEÓN DE SERVICIOS CON HUNDIR + DESPLEGAR
     function renderServices() {
       const acc = document.getElementById("serviceAccordion");
       acc.innerHTML = SERVICES.map(srv => {
         const isAdded = selectedServiceIds.includes(srv.id);
         const isOpen = openAccordionId === srv.id;
         return `
-          <div class="srv-card ${isAdded ? "selected" : ""} ${isOpen ? "open" : ""}" id="srv-${srv.id}">
-            <div class="srv-head" onclick="onCardHeaderClick('${srv.id}')">
+          <div class="srv-card selectable-press ${isAdded ? "selected" : ""} ${isOpen ? "open" : ""}" id="srv-${srv.id}">
+            <div class="srv-head" onclick="onCardHeaderClick('${srv.id}', this)">
               <div>
                 <div class="srv-title">${srv.name}</div>
                 <div class="srv-desc">${srv.summary}</div>
@@ -1770,8 +1834,8 @@
                   <div class="srv-actions-row">
                     <button
                       type="button"
-                      class="srv-toggle-btn ${isAdded ? "added" : ""}"
-                      onclick="toggleServiceSelection('${srv.id}', event)">
+                      class="srv-toggle-btn selectable-press ${isAdded ? "added" : ""}"
+                      onclick="toggleServiceSelection('${srv.id}', this, event)">
                       ${isAdded ? "✓ Agregado (Quitar)" : "+ Agregar opción"}
                     </button>
                   </div>
@@ -1792,21 +1856,26 @@
       renderSelectedServicesSummary();
     }
 
-    function onCardHeaderClick(id) {
-      openAccordionId = openAccordionId === id ? null : id;
-      renderServices();
+    function onCardHeaderClick(id, headEl) {
+      const cardEl = headEl ? headEl.closest(".srv-card") : document.getElementById("srv-" + id);
+      pressAndDeploy(cardEl, () => {
+        openAccordionId = openAccordionId === id ? null : id;
+        renderServices();
+      }, 120);
     }
 
-    function toggleServiceSelection(id, ev) {
+    function toggleServiceSelection(id, btnEl, ev) {
       if (ev) ev.stopPropagation();
-      if (selectedServiceIds.includes(id)) {
-        selectedServiceIds = selectedServiceIds.filter(x => x !== id);
-        toast("Servicio quitado");
-      } else {
-        selectedServiceIds.push(id);
-        toast("Servicio agregado");
-      }
-      renderServices();
+      pressAndDeploy(btnEl, () => {
+        if (selectedServiceIds.includes(id)) {
+          selectedServiceIds = selectedServiceIds.filter(x => x !== id);
+          toast("Servicio quitado");
+        } else {
+          selectedServiceIds.push(id);
+          toast("Servicio agregado");
+        }
+        renderServices();
+      }, 120);
     }
 
     function renderSelectedServicesSummary() {
@@ -1831,7 +1900,7 @@
       chipsWrap.innerHTML = list.map(s => `
         <span class="chosen-service-chip">
           ${s.short} (${s.priceText})
-          <button type="button" onclick="toggleServiceSelection('${s.id}', event)" title="Quitar">✕</button>
+          <button type="button" onclick="toggleServiceSelection('${s.id}', this, event)" title="Quitar">✕</button>
         </span>
       `).join("");
 
@@ -1866,7 +1935,7 @@
       });
     }
 
-    // PASO 3: CALENDARIO MENSUAL + MODAL DE HORAS
+    // PASO 3: CALENDARIO MENSUAL + MODAL DE HORAS CON HUNDIR + DESPLEGAR
     function toLocalISO(dateObj) {
       const offset = dateObj.getTimezoneOffset() * 60000;
       return new Date(dateObj - offset).toISOString().split("T")[0];
@@ -1919,8 +1988,8 @@
         html += `
           <button
             type="button"
-            class="cal-cell ${isSelected ? "selected" : ""} ${disabled ? "disabled" : ""}"
-            ${disabled ? "disabled" : `onclick="onSelectCalendarDay('${iso}')"`}
+            class="cal-cell selectable-press ${isSelected ? "selected" : ""} ${disabled ? "disabled" : ""}"
+            ${disabled ? "disabled" : `onclick="onSelectCalendarDay('${iso}', this)"`}
           >
             ${day}
           </button>
@@ -1931,13 +2000,15 @@
       updateSlotSummaryUI();
     }
 
-    function onSelectCalendarDay(iso) {
-      if (selectedDateISO !== iso) {
-        selectedDateISO = iso;
-        selectedHour = null;
-      }
-      renderCalendar();
-      openHoursModal();
+    function onSelectCalendarDay(iso, cellEl) {
+      pressAndDeploy(cellEl, () => {
+        if (selectedDateISO !== iso) {
+          selectedDateISO = iso;
+          selectedHour = null;
+        }
+        renderCalendar();
+        openHoursModal();
+      }, 125);
     }
 
     function openHoursModal() {
@@ -1955,7 +2026,7 @@
         ? arr.map(h => {
             const disabled = blockedHours.includes(h) || takenHours.includes(h);
             const active = selectedHour === h && !disabled;
-            return `<button type="button" class="hour-chip ${active ? "selected" : ""}" ${disabled ? "disabled" : ""} onclick="pickHourFromModal('${h}')">${h}</button>`;
+            return `<button type="button" class="hour-chip selectable-press ${active ? "selected" : ""}" ${disabled ? "disabled" : ""} onclick="pickHourFromModal('${h}', this)">${h}</button>`;
           }).join("")
         : `<div style="grid-column:1/-1; font-size:0.78rem; color:var(--muted);">Sin turnos en este bloque</div>`;
 
@@ -1968,10 +2039,12 @@
       document.getElementById("hoursModal").classList.remove("active");
     }
 
-    function pickHourFromModal(h) {
-      selectedHour = h;
-      updateSlotSummaryUI();
-      closeHoursModal();
+    function pickHourFromModal(h, chipEl) {
+      pressAndDeploy(chipEl, () => {
+        selectedHour = h;
+        updateSlotSummaryUI();
+        closeHoursModal();
+      }, 125);
     }
 
     function updateSlotSummaryUI() {
@@ -2161,7 +2234,7 @@
               ${a.note ? `<div style="font-size:0.76rem; color:#d6e4ff; margin-top:4px;">💬 ${a.note}</div>` : ""}
             </div>
             <div class="appt-actions">
-              <button type="button" class="btn-client-wa ${isCanceled ? "cancel-mode" : ""}" onclick="sendClientStatusWhatsapp('${a.id}')">
+              <button type="button" class="btn-client-wa selectable-press ${isCanceled ? "cancel-mode" : ""}" onclick="pressAndDeploy(this, () => sendClientStatusWhatsapp('${a.id}'))">
                 ${waBtnLabel}
               </button>
               <select onchange="changeStatus('${a.id}', this.value)"
@@ -2171,7 +2244,7 @@
                 <option value="completada" ${a.status === "completada" ? "selected" : ""}>Completada</option>
                 <option value="cancelada" ${a.status === "cancelada" ? "selected" : ""}>Cancelada</option>
               </select>
-              <button type="button" class="btn-mini" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="removeAppt('${a.id}')">Eliminar</button>
+              <button type="button" class="btn-mini selectable-press" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="pressAndDeploy(this, () => removeAppt('${a.id}'))">Eliminar</button>
             </div>
           </div>
         `;
@@ -2201,7 +2274,7 @@
       const grid = document.getElementById("baseHoursToggleGrid");
       grid.innerHTML = ALL_HOURS.map(h => {
         const on = openHours.includes(h);
-        return `<div class="h-toggle ${on ? "on" : "off"}" onclick="toggleBase('${h}')">${h}</div>`;
+        return `<div class="h-toggle selectable-press ${on ? "on" : "off"}" onclick="toggleBase('${h}', this)">${h}</div>`;
       }).join("");
 
       const bDate = document.getElementById("blockDate");
@@ -2216,17 +2289,19 @@
         ? blocks.map(b => `
             <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); padding:8px 12px; border-radius:10px; font-size:0.78rem; font-weight:700;">
               <span>${normalizeDateISO(b.date)} — ${b.hour === "ALL" ? "TODO EL DÍA" : b.hour}</span>
-              <button type="button" class="btn-mini" onclick="removeBlock('${b.id}')">Quitar</button>
+              <button type="button" class="btn-mini selectable-press" onclick="pressAndDeploy(this, () => removeBlock('${b.id}'))">Quitar</button>
             </div>
           `).join("")
         : `<div style="font-size:0.76rem; color:var(--muted);">Sin bloqueos activos.</div>`;
     }
 
-    function toggleBase(h) {
-      openHours = openHours.includes(h) ? openHours.filter(x => x !== h) : [...openHours, h];
-      persistLocal();
-      apiPost({ action: "saveSchedule", openHours, blocks });
-      renderScheduleControls();
+    function toggleBase(h, el) {
+      pressAndDeploy(el, () => {
+        openHours = openHours.includes(h) ? openHours.filter(x => x !== h) : [...openHours, h];
+        persistLocal();
+        apiPost({ action: "saveSchedule", openHours, blocks });
+        renderScheduleControls();
+      }, 120);
     }
 
     function addBlock() {
@@ -2263,3 +2338,4 @@
   </script>
 </body>
 </html>
+```[cite: 10]

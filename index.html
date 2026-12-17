@@ -1236,7 +1236,7 @@
     <section class="step-stage" id="step2">
       <div class="step-topbar">
         <span class="step-pill">Paso 2 / 4 • Servicios</span>
-        <button type="button" class="btn-back" onclick="goToStep(1)">← Volver</button>
+        <button type="button" class="btn-back" onclick="navigateBackHierarchy()">← Volver</button>
       </div>
 
       <div class="context-banner">
@@ -1279,7 +1279,7 @@
     <section class="step-stage" id="step3">
       <div class="step-topbar">
         <span class="step-pill">Paso 3 / 4 • Día y Hora</span>
-        <button type="button" class="btn-back" onclick="goToStep(2)">← Servicios</button>
+        <button type="button" class="btn-back" onclick="navigateBackHierarchy()">← Servicios</button>
       </div>
 
       <div class="context-banner">
@@ -1326,7 +1326,7 @@
     <section class="step-stage" id="step4">
       <div class="step-topbar">
         <span class="step-pill">Paso 4 / 4 • Confirmar</span>
-        <button type="button" class="btn-back" onclick="goToStep(3)">← Horario</button>
+        <button type="button" class="btn-back" onclick="navigateBackHierarchy()">← Horario</button>
       </div>
 
       <h3 class="step-heading">Confirma tu cita</h3>
@@ -1398,14 +1398,14 @@
   </main>
 
   <!-- MODAL DE HORAS (PASO 3) -->
-  <div class="modal-backdrop" id="hoursModal" onclick="if(event.target===this) closeHoursModal()">
+  <div class="modal-backdrop" id="hoursModal" onclick="if(event.target===this) closeHoursModal(true)">
     <div class="hours-modal-card">
       <div class="hours-modal-head">
         <div>
           <small style="font-size:0.68rem; color:#8cb6ff; font-weight:800; text-transform:uppercase;">Horarios Disponibles</small>
           <h4 id="hoursModalDateTitle" style="font-size:1.05rem; font-weight:900;">Fecha</h4>
         </div>
-        <button type="button" class="btn-mini" onclick="closeHoursModal()">✕</button>
+        <button type="button" class="btn-mini" onclick="closeHoursModal(true)">✕</button>
       </div>
 
       <div class="period-label">Mañana</div>
@@ -1425,7 +1425,7 @@
         <input type="password" inputmode="numeric" id="pinInput" placeholder="Clave" required
           style="padding:13px; border-radius:12px; border:1px solid var(--border); background:var(--navy-surface); color:#fff; text-align:center; font-size:1.2rem; letter-spacing:4px;" />
         <button type="submit" class="btn-cta" style="justify-content:center; padding:13px;">Entrar al Panel</button>
-        <button type="button" class="btn-mini" style="padding:10px;" onclick="closeDoctorModal()">Cancelar</button>
+        <button type="button" class="btn-mini" style="padding:10px;" onclick="closeDoctorModal(true)">Cancelar</button>
       </form>
     </div>
 
@@ -1435,7 +1435,7 @@
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-mini" onclick="syncFromCloud(true)">↻ Sync</button>
           <button type="button" class="btn-mini" onclick="logoutAdmin()">Salir</button>
-          <button type="button" class="btn-mini" onclick="closeDoctorModal()">✕</button>
+          <button type="button" class="btn-mini" onclick="closeDoctorModal(true)">✕</button>
         </div>
       </div>
 
@@ -1562,6 +1562,9 @@
     let openHours = JSON.parse(localStorage.getItem(KEYS.HOURS)) || [...ALL_HOURS];
     let blocks = JSON.parse(localStorage.getItem(KEYS.BLOCKS)) || [];
 
+    let currentStep = 1;
+    let isHandlingPopstate = false;
+
     let selectedServiceIds = [];
     let openAccordionId = null;
     let lastDeployedKey = null;
@@ -1578,6 +1581,65 @@
 
     let secretTapCount = 0;
     let secretTapTimer = null;
+
+    // NAVEGACIÓN POR JERARQUÍA CON BOTÓN ATRÁS DEL TELÉFONO / NAVEGADOR
+    function pushNavState(kind, stepNum) {
+      if (isHandlingPopstate) return;
+      try {
+        history.pushState({ kind, step: stepNum }, "", window.location.href);
+      } catch (err) {
+        console.warn("No se pudo empujar estado de historial:", err);
+      }
+    }
+
+    function getActiveModalKind() {
+      if (document.getElementById("doctorModal").classList.contains("active")) return "doctorModal";
+      if (document.getElementById("hoursModal").classList.contains("active")) return "hoursModal";
+      return null;
+    }
+
+    function navigateBackHierarchy() {
+      const modalKind = getActiveModalKind();
+      if (modalKind === "doctorModal") {
+        closeDoctorModal(false);
+        return;
+      }
+      if (modalKind === "hoursModal") {
+        closeHoursModal(false);
+        return;
+      }
+      if (currentStep > 1) {
+        applyStepUI(currentStep - 1);
+      }
+    }
+
+    window.addEventListener("popstate", (event) => {
+      isHandlingPopstate = true;
+      const modalKind = getActiveModalKind();
+
+      if (modalKind === "doctorModal") {
+        closeDoctorModal(false);
+        isHandlingPopstate = false;
+        return;
+      }
+
+      if (modalKind === "hoursModal") {
+        closeHoursModal(false);
+        isHandlingPopstate = false;
+        return;
+      }
+
+      if (event.state && typeof event.state.step === "number") {
+        applyStepUI(event.state.step);
+      } else if (currentStep > 1) {
+        applyStepUI(currentStep - 1);
+        pushNavState("step", currentStep);
+      } else {
+        pushNavState("step", 1);
+      }
+
+      isHandlingPopstate = false;
+    });
 
     // HUNDIR AL PRESIONAR Y DESPLEGAR AL SOLTAR EN TODAS LAS SELECCIONES
     document.addEventListener("pointerdown", (e) => {
@@ -1846,12 +1908,21 @@
       }, 1500);
     }
 
-    function goToStep(stepNum) {
+    function applyStepUI(stepNum) {
+      currentStep = stepNum;
       document.querySelectorAll(".step-stage").forEach(s => s.classList.remove("active"));
       document.getElementById("step" + stepNum).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (stepNum === 3) renderCalendar();
       if (stepNum === 4) renderTicketSummary();
+    }
+
+    function goToStep(stepNum) {
+      const prevStep = currentStep;
+      applyStepUI(stepNum);
+      if (stepNum > prevStep) {
+        pushNavState("step", stepNum);
+      }
     }
 
     // PASO 2: ACORDEÓN DE SERVICIOS CON APERTURA SUAVE Y BRILLO EN FOTO PRINCIPAL
@@ -2100,18 +2171,25 @@
 
       document.getElementById("morningHours").innerHTML = buildChips(morning);
       document.getElementById("afternoonHours").innerHTML = buildChips(afternoon);
-      document.getElementById("hoursModal").classList.add("active");
+      if (!document.getElementById("hoursModal").classList.contains("active")) {
+        document.getElementById("hoursModal").classList.add("active");
+        pushNavState("hoursModal", currentStep);
+      }
     }
 
-    function closeHoursModal() {
+    function closeHoursModal(syncHistory = false) {
+      const wasOpen = document.getElementById("hoursModal").classList.contains("active");
       document.getElementById("hoursModal").classList.remove("active");
+      if (wasOpen && syncHistory && !isHandlingPopstate && history.state && history.state.kind === "hoursModal") {
+        history.back();
+      }
     }
 
     function pickHourFromModal(h, chipEl) {
       playDeployOnElement(chipEl);
       selectedHour = h;
       updateSlotSummaryUI();
-      closeHoursModal();
+      closeHoursModal(true);
     }
 
     function updateSlotSummaryUI() {
@@ -2213,7 +2291,11 @@
 
     // PANEL OCULTO DEL ODONTÓLOGO (CLAVE 1608)
     function openDoctorModal() {
+      const wasOpen = document.getElementById("doctorModal").classList.contains("active");
       document.getElementById("doctorModal").classList.add("active");
+      if (!wasOpen) {
+        pushNavState("doctorModal", currentStep);
+      }
       if (adminLogged) {
         showAdminPanel();
       } else {
@@ -2224,9 +2306,13 @@
       }
     }
 
-    function closeDoctorModal() {
+    function closeDoctorModal(syncHistory = false) {
+      const wasOpen = document.getElementById("doctorModal").classList.contains("active");
       document.getElementById("doctorModal").classList.remove("active");
       renderCalendar();
+      if (wasOpen && syncHistory && !isHandlingPopstate && history.state && history.state.kind === "doctorModal") {
+        history.back();
+      }
     }
 
     document.getElementById("loginForm").addEventListener("submit", function (e) {
@@ -2243,7 +2329,7 @@
 
     function logoutAdmin() {
       adminLogged = false;
-      closeDoctorModal();
+      closeDoctorModal(true);
     }
 
     function showAdminPanel() {
@@ -2404,7 +2490,13 @@
       toast("Bloqueo eliminado");
     }
 
-    // Inicializar UI y sincronizar con Google Sheets
+    // Inicializar estado base del historial, UI y sincronizar con Google Sheets
+    try {
+      history.replaceState({ kind: "step", step: 1 }, "", window.location.href);
+    } catch (err) {
+      console.warn("No se pudo inicializar el historial:", err);
+    }
+
     appointments = appointments.map(normalizeAppt);
     renderServices();
     renderCalendar();

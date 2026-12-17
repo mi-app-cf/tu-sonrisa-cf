@@ -35,6 +35,38 @@
       overflow-x: hidden;
     }
 
+    /* BOTÓN DE SELECCIÓN: SE HUNDE AL PRESIONAR Y LUEGO SE DESPLIEGA */
+    .sel-btn {
+      transform-origin: center center;
+      will-change: transform;
+      transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1),
+                  box-shadow 0.24s ease,
+                  border-color 0.22s ease,
+                  background 0.22s ease;
+    }
+
+    .sel-btn.is-sunk {
+      transform: scale(0.91) translateY(4px) !important;
+      transition: transform 0.09s cubic-bezier(0.4, 0, 1, 1) !important;
+      box-shadow: inset 0 5px 14px rgba(0, 4, 35, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .sel-btn.is-deployed {
+      animation: buttonUnfold 0.42s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+
+    @keyframes buttonUnfold {
+      0% {
+        transform: scale(0.91) translateY(4px);
+      }
+      55% {
+        transform: scale(1.05) translateY(-3px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
     /* CORTINA DE TRANSICIÓN ENTRE PASOS (1.5s) */
     .sweep-overlay {
       position: fixed;
@@ -548,7 +580,7 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      transition: border-color 0.25s, background 0.25s;
+      transition: border-color 0.25s, background 0.25s, transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.25s ease;
     }
 
     .srv-card.selected {
@@ -564,6 +596,7 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
+      user-select: none;
     }
 
     .srv-title {
@@ -601,12 +634,12 @@
       max-height: 0;
       opacity: 0;
       overflow: hidden;
-      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transition: max-height 0.5s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.34s ease;
       background: rgba(0, 10, 91, 0.55);
     }
 
     .srv-card.open .srv-expand {
-      max-height: 460px;
+      max-height: 480px;
       opacity: 1;
     }
 
@@ -616,6 +649,12 @@
       grid-template-columns: 140px 1fr;
       gap: 14px;
       align-items: center;
+      transform: scale(0.95) translateY(-8px);
+      transition: transform 0.38s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    .srv-card.open .srv-expand-inner {
+      transform: scale(1) translateY(0);
     }
 
     .srv-expand-inner img {
@@ -649,7 +688,6 @@
       background: rgba(74, 124, 210, 0.25);
       color: var(--white);
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .srv-toggle-btn.added {
@@ -724,7 +762,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 0.18s ease;
+      user-select: none;
     }
 
     .cal-cell.empty {
@@ -741,7 +779,6 @@
       background: var(--primary);
       border-color: var(--white);
       box-shadow: 0 6px 18px rgba(74, 124, 210, 0.5);
-      transform: scale(1.05);
     }
 
     .cal-cell.disabled {
@@ -810,15 +847,14 @@
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s;
       text-align: center;
+      user-select: none;
     }
 
     .hour-chip.selected {
       background: var(--white);
       color: var(--navy-deep);
       border-color: var(--white);
-      transform: scale(1.03);
     }
 
     .hour-chip:disabled {
@@ -999,6 +1035,7 @@
       font-weight: 800;
       font-size: 0.78rem;
       cursor: pointer;
+      user-select: none;
     }
 
     .tab-btn.active {
@@ -1068,6 +1105,7 @@
       font-weight: 800;
       text-align: center;
       cursor: pointer;
+      user-select: none;
     }
 
     .h-toggle.on {
@@ -1380,16 +1418,16 @@
 
       <div class="admin-body">
         <div class="tabs-bar">
-          <button type="button" class="tab-btn active" onclick="switchAdminTab('tabAppts', this)">📋 Citas</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('tabHours', this)">⏰ Horarios y Bloqueos</button>
+          <button type="button" class="tab-btn sel-btn active" onclick="switchAdminTab('tabAppts', this)">📋 Citas</button>
+          <button type="button" class="tab-btn sel-btn" onclick="switchAdminTab('tabHours', this)">⏰ Horarios y Bloqueos</button>
         </div>
 
         <div id="tabAppts">
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="tab-btn active" onclick="setApptRange('all', this)">Todas</button>
-              <button type="button" class="tab-btn" onclick="setApptRange('today', this)">Hoy</button>
-              <button type="button" class="tab-btn" onclick="setApptRange('week', this)">Semana</button>
+              <button type="button" class="tab-btn sel-btn active" onclick="setApptRange('all', this)">Todas</button>
+              <button type="button" class="tab-btn sel-btn" onclick="setApptRange('today', this)">Hoy</button>
+              <button type="button" class="tab-btn sel-btn" onclick="setApptRange('week', this)">Semana</button>
             </div>
             <select id="adminStatusFilter" onchange="renderAdminAppts()"
               style="padding:8px 10px; border-radius:10px; background:var(--navy-surface); color:#fff; border:1px solid var(--border); font-weight:700; font-size:0.8rem;">
@@ -1503,6 +1541,7 @@
 
     let selectedServiceIds = [];
     let openAccordionId = null;
+    let lastDeployedKey = null;
     let selectedDateISO = null;
     let selectedHour = null;
     let apptRangeFilter = "all";
@@ -1515,6 +1554,35 @@
 
     let secretTapCount = 0;
     let secretTapTimer = null;
+
+    // HUNDIR AL PRESIONAR Y DESPLEGAR AL SOLTAR EN TODAS LAS SELECCIONES
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest(".sel-btn, .srv-card, .srv-toggle-btn, .cal-cell, .hour-chip, .tab-btn, .h-toggle, .btn-client-wa");
+      if (!target) return;
+      if (target.disabled || target.classList.contains("disabled") || target.classList.contains("empty")) return;
+      target.classList.remove("is-deployed");
+      target.classList.add("is-sunk");
+    });
+
+    function clearSunkState() {
+      document.querySelectorAll(".is-sunk").forEach(el => {
+        el.classList.remove("is-sunk");
+        void el.offsetWidth;
+        el.classList.add("is-deployed");
+        setTimeout(() => el.classList.remove("is-deployed"), 430);
+      });
+    }
+
+    document.addEventListener("pointerup", clearSunkState);
+    document.addEventListener("pointercancel", clearSunkState);
+
+    function playDeployOnElement(el) {
+      if (!el) return;
+      el.classList.remove("is-sunk", "is-deployed");
+      void el.offsetWidth;
+      el.classList.add("is-deployed");
+      setTimeout(() => el.classList.remove("is-deployed"), 430);
+    }
 
     function normalizeDateISO(raw) {
       if (!raw) return "";
@@ -1751,7 +1819,7 @@
         const isAdded = selectedServiceIds.includes(srv.id);
         const isOpen = openAccordionId === srv.id;
         return `
-          <div class="srv-card ${isAdded ? "selected" : ""} ${isOpen ? "open" : ""}" id="srv-${srv.id}">
+          <div class="srv-card sel-btn ${isAdded ? "selected" : ""} ${isOpen ? "open" : ""}" id="srv-${srv.id}">
             <div class="srv-head" onclick="onCardHeaderClick('${srv.id}')">
               <div>
                 <div class="srv-title">${srv.name}</div>
@@ -1770,7 +1838,8 @@
                   <div class="srv-actions-row">
                     <button
                       type="button"
-                      class="srv-toggle-btn ${isAdded ? "added" : ""}"
+                      class="srv-toggle-btn sel-btn ${isAdded ? "added" : ""}"
+                      id="toggle-${srv.id}"
                       onclick="toggleServiceSelection('${srv.id}', event)">
                       ${isAdded ? "✓ Agregado (Quitar)" : "+ Agregar opción"}
                     </button>
@@ -1789,11 +1858,18 @@
         `;
       }).join("");
 
+      if (lastDeployedKey) {
+        const target = document.getElementById(lastDeployedKey);
+        playDeployOnElement(target);
+        lastDeployedKey = null;
+      }
+
       renderSelectedServicesSummary();
     }
 
     function onCardHeaderClick(id) {
       openAccordionId = openAccordionId === id ? null : id;
+      lastDeployedKey = "srv-" + id;
       renderServices();
     }
 
@@ -1806,6 +1882,7 @@
         selectedServiceIds.push(id);
         toast("Servicio agregado");
       }
+      lastDeployedKey = "toggle-" + id;
       renderServices();
     }
 
@@ -1919,7 +1996,8 @@
         html += `
           <button
             type="button"
-            class="cal-cell ${isSelected ? "selected" : ""} ${disabled ? "disabled" : ""}"
+            class="cal-cell sel-btn ${isSelected ? "selected" : ""} ${disabled ? "disabled" : ""}"
+            id="day-${iso}"
             ${disabled ? "disabled" : `onclick="onSelectCalendarDay('${iso}')"`}
           >
             ${day}
@@ -1928,6 +2006,13 @@
       }
 
       grid.innerHTML = html;
+
+      if (lastDeployedKey) {
+        const target = document.getElementById(lastDeployedKey);
+        playDeployOnElement(target);
+        lastDeployedKey = null;
+      }
+
       updateSlotSummaryUI();
     }
 
@@ -1936,6 +2021,7 @@
         selectedDateISO = iso;
         selectedHour = null;
       }
+      lastDeployedKey = "day-" + iso;
       renderCalendar();
       openHoursModal();
     }
@@ -1955,7 +2041,7 @@
         ? arr.map(h => {
             const disabled = blockedHours.includes(h) || takenHours.includes(h);
             const active = selectedHour === h && !disabled;
-            return `<button type="button" class="hour-chip ${active ? "selected" : ""}" ${disabled ? "disabled" : ""} onclick="pickHourFromModal('${h}')">${h}</button>`;
+            return `<button type="button" class="hour-chip sel-btn ${active ? "selected" : ""}" ${disabled ? "disabled" : ""} onclick="pickHourFromModal('${h}', this)">${h}</button>`;
           }).join("")
         : `<div style="grid-column:1/-1; font-size:0.78rem; color:var(--muted);">Sin turnos en este bloque</div>`;
 
@@ -1968,7 +2054,8 @@
       document.getElementById("hoursModal").classList.remove("active");
     }
 
-    function pickHourFromModal(h) {
+    function pickHourFromModal(h, chipEl) {
+      playDeployOnElement(chipEl);
       selectedHour = h;
       updateSlotSummaryUI();
       closeHoursModal();
@@ -2116,6 +2203,7 @@
     function switchAdminTab(tabId, btn) {
       document.querySelectorAll(".tabs-bar .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      playDeployOnElement(btn);
       document.getElementById("tabAppts").style.display = tabId === "tabAppts" ? "block" : "none";
       document.getElementById("tabHours").style.display = tabId === "tabHours" ? "block" : "none";
     }
@@ -2124,6 +2212,7 @@
       apptRangeFilter = range;
       document.querySelectorAll("#tabAppts .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      playDeployOnElement(btn);
       renderAdminAppts();
     }
 
@@ -2161,7 +2250,7 @@
               ${a.note ? `<div style="font-size:0.76rem; color:#d6e4ff; margin-top:4px;">💬 ${a.note}</div>` : ""}
             </div>
             <div class="appt-actions">
-              <button type="button" class="btn-client-wa ${isCanceled ? "cancel-mode" : ""}" onclick="sendClientStatusWhatsapp('${a.id}')">
+              <button type="button" class="btn-client-wa sel-btn ${isCanceled ? "cancel-mode" : ""}" onclick="sendClientStatusWhatsapp('${a.id}')">
                 ${waBtnLabel}
               </button>
               <select onchange="changeStatus('${a.id}', this.value)"
@@ -2171,7 +2260,7 @@
                 <option value="completada" ${a.status === "completada" ? "selected" : ""}>Completada</option>
                 <option value="cancelada" ${a.status === "cancelada" ? "selected" : ""}>Cancelada</option>
               </select>
-              <button type="button" class="btn-mini" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="removeAppt('${a.id}')">Eliminar</button>
+              <button type="button" class="btn-mini sel-btn" style="color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="removeAppt('${a.id}')">Eliminar</button>
             </div>
           </div>
         `;
@@ -2199,10 +2288,16 @@
 
     function renderScheduleControls() {
       const grid = document.getElementById("baseHoursToggleGrid");
-      grid.innerHTML = ALL_HOURS.map(h => {
+      grid.innerHTML = ALL_HOURS.map((h, idx) => {
         const on = openHours.includes(h);
-        return `<div class="h-toggle ${on ? "on" : "off"}" onclick="toggleBase('${h}')">${h}</div>`;
+        return `<div class="h-toggle sel-btn ${on ? "on" : "off"}" id="base-h-${idx}" onclick="toggleBase('${h}', ${idx})">${h}</div>`;
       }).join("");
+
+      if (lastDeployedKey) {
+        const target = document.getElementById(lastDeployedKey);
+        playDeployOnElement(target);
+        lastDeployedKey = null;
+      }
 
       const bDate = document.getElementById("blockDate");
       if (!bDate.value) bDate.value = toLocalISO(new Date());
@@ -2216,14 +2311,15 @@
         ? blocks.map(b => `
             <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); padding:8px 12px; border-radius:10px; font-size:0.78rem; font-weight:700;">
               <span>${normalizeDateISO(b.date)} — ${b.hour === "ALL" ? "TODO EL DÍA" : b.hour}</span>
-              <button type="button" class="btn-mini" onclick="removeBlock('${b.id}')">Quitar</button>
+              <button type="button" class="btn-mini sel-btn" onclick="removeBlock('${b.id}')">Quitar</button>
             </div>
           `).join("")
         : `<div style="font-size:0.76rem; color:var(--muted);">Sin bloqueos activos.</div>`;
     }
 
-    function toggleBase(h) {
+    function toggleBase(h, idx) {
       openHours = openHours.includes(h) ? openHours.filter(x => x !== h) : [...openHours, h];
+      lastDeployedKey = "base-h-" + idx;
       persistLocal();
       apiPost({ action: "saveSchedule", openHours, blocks });
       renderScheduleControls();

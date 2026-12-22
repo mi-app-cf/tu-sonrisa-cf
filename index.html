@@ -55,7 +55,9 @@
       background: radial-gradient(circle at top right, #163269 0%, var(--navy-dark) 48%, var(--navy-deep) 100%);
       color: var(--white);
       overflow-x: hidden;
-      overscroll-behavior-y: contain;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
 
     /* INDICADOR PULL-TO-REFRESH */
@@ -1661,39 +1663,54 @@
       toast("Bloqueo eliminado");
     }
 
-    // PULL-TO-REFRESH: DESLIZAR HACIA ABAJO REFRESCA LA PESTAÑA / VISTA ACTUAL
+    // PULL-TO-REFRESH SIN BLOQUEAR EL SCROLL NORMAL
     (function initPullToRefresh() {
       const ptrEl = document.getElementById("ptrIndicator");
       const ptrText = document.getElementById("ptrText");
-      const THRESHOLD = 85;
+      const THRESHOLD = 110;
 
       let startY = 0;
       let pulling = false;
       let refreshing = false;
+      let readyToRefresh = false;
 
       document.addEventListener("touchstart", (e) => {
         if (refreshing || getActiveModalKind()) return;
-        if (window.scrollY <= 0 && e.touches.length === 1) {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        if (scrollTop <= 0 && e.touches.length === 1) {
           startY = e.touches[0].clientY;
           pulling = true;
+          readyToRefresh = false;
         }
       }, { passive: true });
 
       document.addEventListener("touchmove", (e) => {
         if (!pulling || refreshing) return;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
         const deltaY = e.touches[0].clientY - startY;
-        if (deltaY > 12 && window.scrollY <= 0) {
-          const pull = Math.min(deltaY * 0.45, 70);
+
+        if (deltaY <= 0 || scrollTop > 0) {
+          pulling = false;
+          readyToRefresh = false;
+          ptrEl.classList.remove("visible");
+          ptrEl.style.transform = "translate(-50%, -80px)";
+          return;
+        }
+
+        if (deltaY > 24) {
+          const pull = Math.min(deltaY * 0.35, 65);
+          readyToRefresh = deltaY >= THRESHOLD;
           ptrEl.classList.add("visible");
           ptrEl.style.transform = `translate(-50%, ${pull - 24}px)`;
-          ptrText.textContent = deltaY >= THRESHOLD ? "Suelta para refrescar" : "Desliza para refrescar";
+          ptrText.textContent = readyToRefresh ? "Suelta para refrescar" : "Desliza para refrescar";
         }
       }, { passive: true });
 
       document.addEventListener("touchend", () => {
         if (!pulling || refreshing) return;
-        const shouldRefresh = ptrText.textContent === "Suelta para refrescar";
+        const shouldRefresh = readyToRefresh;
         pulling = false;
+        readyToRefresh = false;
 
         if (shouldRefresh) {
           refreshing = true;
